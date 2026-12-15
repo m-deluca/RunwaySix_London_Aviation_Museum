@@ -97,7 +97,7 @@
             </div>
             </div>
 
-            <div v-else-if="selectedArtifact" class="grid-con">
+            <div v-if="selectedArtifact" class="grid-con">
                 <h1 id="artifact-name" class="col-span-full">{{ selectedArtifact.name }}</h1>
 
                 <img class="artifact-image col-span-full m-col-start-1 m-col-end-6 l-col-start-1 l-col-end-5" :src="selectedArtifact.imagePath" :alt="selectedArtifact.name">
@@ -122,7 +122,7 @@
                     <p><span>Period: </span>{{ selectedArtifact.period }}</p>
                     <p><span>Origin: </span>{{ selectedArtifact.origin }}</p>
                     <p><span>Material: </span>{{ selectedArtifact.material }}</p>
-                    <p v-html="selectedArtifact.description"><span>Description: </span></p>
+                    <p v-html="selectedArtifact.description"></p>
                 </div>
             </div>
         
