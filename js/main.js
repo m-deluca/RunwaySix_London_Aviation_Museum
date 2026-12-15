@@ -38,11 +38,11 @@ import { artifactsPostListVueApp } from "./modules/vue_app.js";
 // import { editPost } from "./modules/dashbord.js";
 
 
-if(document.body.dataset.page === "home") {
-  header();
-  sectionTitle();
-  homeAnimation();
-  footerAnimation();
+if (document.body.dataset.page === "home") {
+    header();
+    sectionTitle();
+    homeAnimation();
+    footerAnimation();
 } else if (document.body.dataset.page === "about") {
     header();
     carousel();
@@ -82,9 +82,10 @@ if(document.body.dataset.page === "home") {
     footerAnimation();
 } else if (document.body.dataset.page === "contact") {
     header();
-    form();
-    sectionTitle();
-    contactAnimation();
+    // Form animations
+    // form();
+    // sectionTitle();
+    // contactAnimation();
     footerAnimation();
 } else if (document.body.dataset.page === "education") {
     header();
@@ -145,13 +146,13 @@ if(document.body.dataset.page === "home") {
 } else if (document.body.dataset.page === "login") {
     loginVueApp();
 }
-    
+
 
 // back to top button 
 const btn = document.querySelector("#back-to-top");
 
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 btn.addEventListener('click', scrollToTop);
