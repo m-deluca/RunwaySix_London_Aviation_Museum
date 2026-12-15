@@ -1,0 +1,14 @@
+# Apply only to the public uploads directory and its subdirectories.
+Options -Indexes -MultiViews -ExecCGI -Includes
+Require all denied
+
+# Allow one filename extension and serve matching files as static images.
+<FilesMatch "(?i)^[a-z0-9_-]+\.(?:jpe?g|png|webp)\z">
+    Require method GET
+    SetHandler default-handler
+    AcceptPathInfo Off
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
