@@ -123,7 +123,7 @@
             </div>
         </div>
 
-        <img class="event-image col-span-full" :src="selectedEventsBlog.imagePath" :alt="selectedEventsBlog.title">
+        <img class="event-image col-span-full" :src="selectedEventsBlog.imagePath || 'images/lam_logo_blue.svg'" :alt="selectedEventsBlog.title">
 
         <div v-html="selectedEventsBlog.content" id="about-post" class="col-span-full"></div>
 
@@ -153,7 +153,7 @@
 
         <div class="post-gallery col-span-full">
             <div class="other-post" v-for="eventsBlog in relatedEventsBlog" :key="eventsBlog.id">
-                <img :src="eventsBlog.image_path" :alt="eventsBlog.title">
+                <img :src="eventsBlog.image_path || 'images/lam_logo_blue.svg'" :alt="eventsBlog.title">
                 <h3>{{eventsBlog.title }}</h3>
                 <p id="event-date">{{ eventsBlog.eventDate }}</p>
                 <p id="description">{{ eventsBlog.description }}</p>

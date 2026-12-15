@@ -1,3 +1,4 @@
+import { PostImage } from "./post-image.js";
 import { getToken } from "./auth.js";
 import { homePostAnimation } from "./gsap.js";
 import { postFilter } from "./events-blog.js";
@@ -715,35 +716,23 @@ export function remembrancesVueDetailApp() {
 
 
 export function postListVueApp() {
+    const emptyPost = () => ({ title: '', post_type: '', event_date: '', description: '', content: '' });
     const app = Vue.createApp({
+        components: { PostImage },
         data() {
             return {
                 eventsBlogData: [],
                 loadingEventsBlog: true,
                 eventsBlogError: null,
                 showAddForm: false,
-                newPost: {
-                    title: '',
-                    post_type: '',
-                    event_date: '',
-                    description: '',
-                    content: '',
-                    image_path: ''
-                },
+                newPost: emptyPost(),
                 showEditForm: false,
-                editPost: {
-                    id: null,
-                    title: '',
-                    post_type: '',
-                    event_date: '',
-                    description: '',
-                    content: '',
-                    image_path: ''
-                },
-                editErrors: {},
+                editPost: emptyPost(),
+                pendingImage: {},
+                savingPost: false,
+                postErrors: {},
                 showDeleteConfirm: false,
                 deleteTarget: null,
-                addErrors: {},
             };
         },
         created() {
@@ -782,109 +771,70 @@ export function postListVueApp() {
                     day: "numeric"
                 });
             },
-            createPost() {
-                this.eventsBlogError = null;
-                fetch(`${baseURL}/events-blogs`, {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + getToken(),
-                        'Accept': 'application/json'
-                    },
-                    method: 'POST',
-                    body: JSON.stringify(this.newPost)
-                })
-                    .then(res => {
-                        if (!res.ok) {
-                            return res.json().then(data => {
-                                throw data;
-                            });
-                        }
-                        return res.json();
-                    })
-                    .then(data => {
-                        this.showAddForm = false;
-                        this.newPost = {
-                            title: '',
-                            post_type: '',
-                            event_date: '',
-                            description: '',
-                            content: '',
-                            image_path: ''
-                        };
-                        this.addErrors = {};
-                        this.getEventsBlog();
-                    })
-                    .catch(err => {
-                        if (err.errors) {
-                            this.addErrors = {};
-                            if (err.errors.title) this.addErrors.title = err.errors.title[0];
-                            if (err.errors.post_type) this.addErrors.post_type = err.errors.post_type[0];
-                            if (err.errors.event_date) this.addErrors.event_date = err.errors.event_date[0];
-                            if (err.errors.description) this.addErrors.description = err.errors.description[0];
-                            if (err.errors.content) this.addErrors.content = err.errors.content[0];
-                            if (err.errors.image_path) this.addErrors.image_path = err.errors.image_path[0];
-                        } else {
-                            this.eventsBlogError = "It seems you have lost your internet connection. Please try again later";
-                        }
-                    });
+            closePost() {
+                if (this.savingPost) return;
+                this.showAddForm = false;
+                this.showEditForm = false;
+                this.newPost = emptyPost();
+                this.editPost = emptyPost();
+                this.pendingImage = {};
+                this.postErrors = {};
             },
-            openEdit(eventsBlog) {
+            openEdit(post) {
                 this.editPost = {
-                    id: eventsBlog.id,
-                    title: eventsBlog.title || '',
-                    post_type: eventsBlog.post_type || '',
-                    event_date: eventsBlog.event_date || '',
-                    description: eventsBlog.description || '',
-                    content: eventsBlog.content || '',
-                    image_path: eventsBlog.image_path || ''
+                    id: post.id,
+                    title: post.title,
+                    post_type: post.post_type,
+                    event_date: post.event_date?.slice(0, 10) || '',
+                    description: post.description || '',
+                    content: post.content || '',
+                    image_path: post.image_path
                 };
-                this.editErrors = {};
                 this.showEditForm = true;
             },
-
-            updatePost() {
-                fetch(`${baseURL}/events-blogs/${this.editPost.id}`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + getToken(),
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        title: this.editPost.title,
-                        post_type: this.editPost.post_type,
-                        event_date: this.editPost.event_date,
-                        description: this.editPost.description,
-                        content: this.editPost.content,
-                        image_path: this.editPost.image_path
-                    })
-                })
-                    .then(res => {
-                        if (!res.ok) {
-                            return res.json().then(data => {
-                                throw data;
-                            });
-                        }
-                        return res.json();
-                    })
-                    .then(data => {
-                        this.showEditForm = false;
-                        this.editErrors = {};
-                        this.getEventsBlog();
-                    })
-                    .catch(err => {
-                        if (err.errors) {
-                            this.editErrors = {};
-                            if (err.errors.title) this.editErrors.title = err.errors.title[0];
-                            if (err.errors.post_type) this.editErrors.post_type = err.errors.post_type[0];
-                            if (err.errors.event_date) this.editErrors.event_date = err.errors.event_date[0];
-                            if (err.errors.description) this.editErrors.description = err.errors.description[0];
-                            if (err.errors.content) this.editErrors.content = err.errors.content[0];
-                            if (err.errors.image_path) this.editErrors.image_path = err.errors.image_path[0];
-                        } else {
-                            this.eventsBlogError = "Failed to update post. Please try again.";
-                        }
+            changeImage(selection) {
+                this.pendingImage = selection;
+                this.postErrors.image = selection.error;
+            },
+            async savePost(post) {
+                if (this.savingPost || this.pendingImage.error) return;
+                this.savingPost = true;
+                this.postErrors = {};
+                const body = new FormData();
+                for (const field of ['title', 'post_type', 'event_date', 'description', 'content']) {
+                    body.append(field, post[field]);
+                }
+                if (this.pendingImage.file) body.append('image', this.pendingImage.file);
+                if (this.pendingImage.remove) body.append('remove_image', '1');
+                // PHP parses multipart files on POST. Laravel honours the PATCH override.
+                if (post.id) body.append('_method', 'PATCH');
+                const url = post.id ? `${baseURL}/events-blogs/${post.id}` : `${baseURL}/events-blogs`;
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + getToken(),
+                            'Accept': 'application/json'
+                        },
+                        body
                     });
+                    if (response.status === 422) {
+                        const { errors } = await response.json();
+                        for (const [field, messages] of Object.entries(errors)) {
+                            this.postErrors[field] = messages[0];
+                        }
+                        return;
+                    }
+                    if (!response.ok) throw new Error();
+                    await response.json();
+                } catch {
+                    this.postErrors.general = "Unable to save this post. Please try again.";
+                    return;
+                } finally {
+                    this.savingPost = false;
+                }
+                this.closePost();
+                this.getEventsBlog();
             },
 
             confirmDelete(eventsBlog) {

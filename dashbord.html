@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="css/grid.css" rel="stylesheet">
     <link href="css/main.css" rel="stylesheet">
+    <link href="css/post-image.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" type="image/svg+xml" href="/lam-favicon/favicon.svg" />
     <link rel="shortcut icon" href="/lam-favicon/favicon.ico" />
@@ -92,7 +93,7 @@
                         <div class="post-info">
                             <div>
                                 <span class="label">{{ eventsBlog.post_type }}</span>
-                                <img :src="eventsBlog.image_path" :alt="eventsBlog.name">
+                                <img :src="eventsBlog.image_path || 'images/lam_logo_blue.svg'" :alt="eventsBlog.title">
                             </div>
                             <div class="post-detail">
                                 <h2 class="title">{{ eventsBlog.title }}</h2>
@@ -128,15 +129,15 @@
 
         <div id="add-content-lightbox" :class="{ active: showAddForm }">
             <div class="lightbox-wrapper">
-                <button class="lightbox-close" @click="showAddForm = false">← Back</button>
+                <button class="lightbox-close" :disabled="savingPost" @click="closePost">← Back</button>
                 <div class="lightbox-inner">
                     <h2>Add New Post</h2>
 
-                    <form class="add-post-form" @submit.prevent="createPost">
+                    <form class="add-post-form" @submit.prevent="savePost(newPost)">
                         <div class="one-item">
                             <label for="title">Title</label>
                             <input type="text" id="title" v-model="newPost.title" placeholder="Enter the title">
-                            <p class="field-error" v-if="addErrors.title">{{ addErrors.title }}</p>
+                            <p class="field-error" v-if="postErrors.title">{{ postErrors.title }}</p>
                         </div>
 
                         <div class="two-items">
@@ -147,32 +148,30 @@
                                     <option value="event">Event</option>
                                     <option value="blog">Blog</option>
                                 </select>
-                                <p class="field-error" v-if="addErrors.post_type">{{ addErrors.post_type }}</p>
+                                <p class="field-error" v-if="postErrors.post_type">{{ postErrors.post_type }}</p>
                             </div>
                             <div>
                                 <label for="event-date">Event Date</label>
                                 <input type="date" id="event-date" v-model="newPost.event_date">
-                                <p class="field-error" v-if="addErrors.event_date">{{ addErrors.event_date }}</p>
+                                <p class="field-error" v-if="postErrors.event_date">{{ postErrors.event_date }}</p>
                             </div>
                         </div>
 
                         <div class="one-item">
                             <label for="description">Description</label>
                             <textarea id="description" v-model="newPost.description" placeholder="Short description for cards"></textarea>
-                            <p class="field-error" v-if="addErrors.description">{{ addErrors.description }}</p>
+                            <p class="field-error" v-if="postErrors.description">{{ postErrors.description }}</p>
                         </div>
 
                         <div class="one-item">
                             <label for="content">Content</label>
                             <textarea id="content" v-model="newPost.content" placeholder="Full body text"></textarea>
-                            <p class="field-error" v-if="addErrors.content">{{ addErrors.content }}</p>
+                            <p class="field-error" v-if="postErrors.content">{{ postErrors.content }}</p>
                         </div>
 
-                        <div class="one-item">
-                            <label for="image">Image Path</label>
-                            <input type="text" id="image" v-model="newPost.image_path" placeholder="Enter the URL">
-                            <p class="field-error" v-if="addErrors.image_path">{{ addErrors.image_path }}</p>
-                        </div>
+                        <post-image v-if="showAddForm"
+                                    :busy="savingPost" :error="postErrors.image"
+                                    @change="changeImage"></post-image>
                         <!-- <div class="two-items">
                             <div>
                                 <label for="featured-post">Featured Post</label>
@@ -191,7 +190,8 @@
                                 </select>
                             </div>
                         </div> -->
-                        <button type="submit">Save</button>
+                        <p v-if="postErrors.general" class="field-error" role="alert">{{ postErrors.general }}</p>
+                        <button type="submit" :disabled="savingPost || !!pendingImage.error">{{ savingPost ? 'Saving…' : 'Save' }}</button>
                     </form>
                 </div>
             </div>
@@ -200,15 +200,15 @@
 
         <div id="edit-content-lightbox" :class="{ active: showEditForm }">
             <div class="lightbox-wrapper">
-                <button class="lightbox-close" @click="showEditForm = false">← Back</button>
+                <button class="lightbox-close" :disabled="savingPost" @click="closePost">← Back</button>
                 <div class="lightbox-inner">
                     <h2>Edit Post</h2>
 
-                    <form class="add-post-form" @submit.prevent="updatePost">
+                    <form class="add-post-form" @submit.prevent="savePost(editPost)">
                         <div class="one-item">
                             <label for="edit-title">Title</label>
                             <input type="text" id="edit-title" v-model="editPost.title" placeholder="Enter the title">
-                            <p class="field-error" v-if="editErrors.title">{{ editErrors.title }}</p>
+                            <p class="field-error" v-if="postErrors.title">{{ postErrors.title }}</p>
                         </div>
 
                         <div class="two-items">
@@ -219,34 +219,33 @@
                                     <option value="event">Event</option>
                                     <option value="blog">Blog</option>
                                 </select>
-                                <p class="field-error" v-if="editErrors.post_type">{{ editErrors.post_type }}</p>
+                                <p class="field-error" v-if="postErrors.post_type">{{ postErrors.post_type }}</p>
                             </div>
                             <div>
                                 <label for="edit-event-date">Event Date</label>
                                 <input type="date" id="edit-event-date" v-model="editPost.event_date">
-                                <p class="field-error" v-if="editErrors.event_date">{{ editErrors.event_date }}</p>
+                                <p class="field-error" v-if="postErrors.event_date">{{ postErrors.event_date }}</p>
                             </div>
                         </div>
 
                         <div class="one-item">
                             <label for="edit-description">Description</label>
                             <textarea id="edit-description" v-model="editPost.description" placeholder="Short description"></textarea>
-                            <p class="field-error" v-if="editErrors.description">{{ editErrors.description }}</p>
+                            <p class="field-error" v-if="postErrors.description">{{ postErrors.description }}</p>
                         </div>
 
                         <div class="one-item">
                             <label for="edit-content">Content</label>
                             <textarea id="edit-content" v-model="editPost.content" placeholder="Full body text"></textarea>
-                            <p class="field-error" v-if="editErrors.content">{{ editErrors.content }}</p>
+                            <p class="field-error" v-if="postErrors.content">{{ postErrors.content }}</p>
                         </div>
 
-                        <div class="one-item">
-                            <label for="edit-image">Image Path</label>
-                            <input type="text" id="edit-image" v-model="editPost.image_path" placeholder="Enter the URL">
-                            <p class="field-error" v-if="editErrors.image_path">{{ editErrors.image_path }}</p>
-                        </div>
+                        <post-image v-if="showEditForm" :current="editPost.image_path"
+                                    :busy="savingPost" :error="postErrors.image"
+                                    @change="changeImage"></post-image>
 
-                        <button type="submit">Save</button>
+                        <p v-if="postErrors.general" class="field-error" role="alert">{{ postErrors.general }}</p>
+                        <button type="submit" :disabled="savingPost || !!pendingImage.error">{{ savingPost ? 'Saving…' : 'Save' }}</button>
                     </form>
                 </div>
             </div>
@@ -276,6 +275,29 @@
         </div>
         </div>
     </main>
+
+    <template id="post-image-template">
+        <div class="post-image">
+            <strong>Featured image</strong>
+            <label class="post-image-drop" :class="{ dragging }"
+                   @dragover.prevent="dragging = !busy" @dragleave="dragging = false"
+                   @drop.prevent="select($event.dataTransfer.files)">
+                <input type="file" ref="input" accept="image/jpeg,image/png,image/webp"
+                       :disabled="busy" @change="select($event.target.files)">
+                <img v-if="source" :src="source" alt="Featured image preview">
+                <span v-if="fileName">{{ fileName }}</span>
+                <span v-else-if="removed">Image will be removed on save.</span>
+                <span v-else-if="!source">Drag and drop an image here</span>
+                <strong>{{ source ? 'Replace image' : 'Choose file' }}</strong>
+                <small>JPEG, PNG or WebP · Up to 5 MB and 16 megapixels</small>
+            </label>
+            <button v-if="source" type="button" :disabled="busy" @click="remove">Remove image</button>
+            <button v-if="removed || (preview && current) || error" type="button" :disabled="busy" @click="reset">
+                {{ current ? 'Keep original image' : 'Clear selection' }}
+            </button>
+            <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+        </div>
+    </template>
 
     <button id="back-to-top" aria-label="Scroll back to top">&#8593;</button>
 </body>

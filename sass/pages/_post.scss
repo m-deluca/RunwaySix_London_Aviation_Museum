@@ -34,6 +34,15 @@
     }
 }
 
+#post-detail-app .event-image {
+    justify-self: center;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 700px;
+    object-fit: contain;
+}
+
 #post-category {
     display: flex;
     align-items: center;
@@ -128,7 +137,10 @@
     
     img {
         background-color: $chacoal;
-        height: 250px;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
     }
 
     h3 {

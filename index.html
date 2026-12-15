@@ -205,7 +205,7 @@
                     <div v-for="(post, index) in eventsBlogData" :key="post.id"
                          :class="index === 1 ? 'event-row-reverse' : 'event-row'">
                         <div :class="index === 1 ? 'event-image-reverse' : 'event-image'">
-                            <img :src="post.image_path || 'images/event1.jpg'" :alt="post.title">
+                            <img :src="post.image_path || 'images/lam_logo_blue.svg'" :alt="post.title">
                         </div>
                         <div class="event-content" :class="{ 'blog-content-reverse': index === 1 }">
                             <span class="tag" :class="index === 1 ? 'tag-blog' : 'tag-event'">{{ post.post_type }}</span>
