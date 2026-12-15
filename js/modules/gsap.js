@@ -334,8 +334,11 @@ export function homeAnimation () {
                 start: "top 85%"
             }
     })
+}
 
-    const allRows = document.querySelectorAll(".event-row, .event-row-reverse");
+export function homePostAnimation() {
+    const allRows = document.querySelectorAll("#home-posts .event-row, #home-posts .event-row-reverse");
+    if (!allRows.length) return;
 
     const tl = gsap.timeline({
     scrollTrigger: {

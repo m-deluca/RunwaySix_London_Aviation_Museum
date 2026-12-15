@@ -42,6 +42,7 @@ if (document.body.dataset.page === "home") {
     header();
     sectionTitle();
     homeAnimation();
+    eventsBlogVueApp({ home: true });
     footerAnimation();
 } else if (document.body.dataset.page === "about") {
     header();

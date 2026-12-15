@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.5.0/ScrollTrigger.js"></script>
     <link rel="stylesheet" href="https://cdn.plyr.io/3.8.4/plyr.css" />
+    <script defer src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
     <script type="module" src="js/main.js"></script>
     <title>London Aviation Museum Home Page</title>
 </head>
@@ -194,46 +195,31 @@
                 <span class="line"></span>
             </div>
 
-            <!-- Event 1 - Image Left -->
-            <div class="event-row">
-                <div class="event-image">
-                    <img src="images/event1.jpg" alt="Remembrance Day">
+            <div id="home-posts" aria-live="polite">
+                <div v-if="loadingEventsBlog" class="loader">
+                    <img src="images/loader.svg" alt="Loading events and blog posts">
                 </div>
-                <div class="event-content">
-                    <span class="tag tag-event">EVENT</span>
-                    <h3>Remembrance Day</h3>
-                    <p class="event-date">November 11, 2026</p>
-                    <p class="event-description">Commemorating the service and sacrifice of Royal Canadian Air Force airmen from London who served during World War II.</p>
-                    <a href="#" class="read-more" aria-label="read more about Remembrance Day">Read More →</a>
-                </div>
-            </div>
-
-            <!-- Event 2 -->
-            <div class="event-row-reverse">
-                <div class="event-image-reverse">
-                    <img src="images/event2.jpg" alt="427 Wing">
-                </div>
-                <div class="event-content blog-content-reverse">
-                    <span class="tag tag-blog">BLOG</span>
-                    <h3>427 Wing: A Local Legacy</h3>
-                    <p class="event-date">Publish Date: MM/DD/YYYY</p>
-                    <p class="event-description"><em>The origins and ongoing role of 427 (London) Wing within the RCAF Association.</em></p>
-                    <a href="#" class="read-more" aria-label="read more about 427 Wing: A Local Legacy">Read More →</a>
-                </div>
-            </div>
-
-            <!-- Event 2 - Image Left -->
-            <div class="event-row">
-                <div class="event-image">
-                    <img src="images/event3.jpg" alt="Remembrance Day">
-                </div>
-                <div class="event-content">
-                    <span class="tag tag-event">EVENT</span>
-                    <h3>Remembrance Day</h3>
-                    <p class="event-date">November 11, 2026</p>
-                    <p class="event-description">Commemorating the service and sacrifice of Royal Canadian Air Force airmen from London who served during World War II.</p>
-                    <a href="#" class="read-more" aria-label="read more about Remembrance Day">Read More →</a>
-                </div>
+                <template v-else>
+                    <p v-if="eventsBlogError" class="events-blog-error">{{ eventsBlogError }}</p>
+                    <p v-else-if="!eventsBlogData.length">No events or blog posts yet.</p>
+                    <div v-for="(post, index) in eventsBlogData" :key="post.id"
+                         :class="index === 1 ? 'event-row-reverse' : 'event-row'">
+                        <div :class="index === 1 ? 'event-image-reverse' : 'event-image'">
+                            <img :src="post.image_path || 'images/event1.jpg'" :alt="post.title">
+                        </div>
+                        <div class="event-content" :class="{ 'blog-content-reverse': index === 1 }">
+                            <span class="tag" :class="index === 1 ? 'tag-blog' : 'tag-event'">{{ post.post_type }}</span>
+                            <h3>{{ post.title }}</h3>
+                            <p class="event-date">{{ formatDate(post.event_date || post.created_at) }}</p>
+                            <p class="event-description">
+                                <em v-if="index === 1">{{ post.description }}</em>
+                                <template v-else>{{ post.description }}</template>
+                            </p>
+                            <a :href="'post.html?id=' + post.id" class="read-more"
+                               :aria-label="'Read more about ' + post.title">Read More →</a>
+                        </div>
+                    </div>
+                </template>
             </div>
 
             <div class="events-cta">
