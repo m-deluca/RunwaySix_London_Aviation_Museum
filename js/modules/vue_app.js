@@ -1,6 +1,8 @@
 import { getToken } from "./auth.js";
 import { postFilter } from "./events-blog.js";
 
+const baseURL = "/lam/api/index.php/api";
+
 export function artifactVueApp() {
     const app = Vue.createApp({
         data() {
@@ -16,7 +18,7 @@ export function artifactVueApp() {
         methods: {
             getArtifacts() {
                 this.artifactsError = null;
-                fetch("http://127.0.0.1:8000/api/artifacts")
+                fetch(`${baseURL}/artifacts`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch the artifacts.");
@@ -43,7 +45,7 @@ export function artifactVueApp() {
                         });
                     });
             }
-        
+
         }
     });
     app.mount("#artifact-app");
@@ -56,12 +58,12 @@ export function artifactVueDetailApp() {
                 selectedArtifact: null,
                 loadingArtifactsDetails: true,
                 artifactDetailsError: null,
-                relatedArtifacts: [],  
+                relatedArtifacts: [],
             };
         },
         created() {
             this.getArtifactById();
-            this.getRelatedArtifacts(); 
+            this.getRelatedArtifacts();
         },
         methods: {
             getArtifactById() {
@@ -75,7 +77,7 @@ export function artifactVueDetailApp() {
                     return;
                 }
 
-                fetch(`http://127.0.0.1:8000/api/artifacts/${id}`)
+                fetch(`${baseURL}/artifacts/${id}`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch artifact details.");
@@ -103,11 +105,11 @@ export function artifactVueDetailApp() {
             },
 
             // get other artifacts
-            getRelatedArtifacts() {        
+            getRelatedArtifacts() {
                 const params = new URLSearchParams(window.location.search);
                 const currentId = Number(params.get("id"));
 
-                fetch("http://127.0.0.1:8000/api/artifacts")
+                fetch(`${baseURL}/artifacts`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch artifacts.");
@@ -124,100 +126,100 @@ export function artifactVueDetailApp() {
                         this.$nextTick(() => {
                             const backToArtifacts = document.querySelector("#back-to-artifacts");
 
-        gsap.from(backToArtifacts,  {
-            opacity: 0,
-            x: -30,
-            ease: "power1.out",
-            duration: 1,
-            stagger: 1
-    })
+                            gsap.from(backToArtifacts, {
+                                opacity: 0,
+                                x: -30,
+                                ease: "power1.out",
+                                duration: 1,
+                                stagger: 1
+                            })
 
-    const artifactName = document.querySelector("#artifact-name");
+                            const artifactName = document.querySelector("#artifact-name");
 
-        gsap.from(artifactName,  {
-            opacity: 0,
-            x: -30,
-            ease: "power1.out",
-            duration: 1,
-            stagger: 1
-    })
+                            gsap.from(artifactName, {
+                                opacity: 0,
+                                x: -30,
+                                ease: "power1.out",
+                                duration: 1,
+                                stagger: 1
+                            })
 
-   const artifactImage = document.querySelector(".artifact-image");
+                            const artifactImage = document.querySelector(".artifact-image");
 
-    gsap.from(artifactImage, {
-    opacity: 0,
-    y: 50,
-    ease: "power1.out",
-    duration: 1,
-    scrollTrigger: {
-            trigger: artifactImage,
-            start: "top 85%"
-        }
-    });
+                            gsap.from(artifactImage, {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
+                                    trigger: artifactImage,
+                                    start: "top 85%"
+                                }
+                            });
 
-    const aboutArtifact = document.querySelector(".about-artifact");
+                            const aboutArtifact = document.querySelector(".about-artifact");
 
-    gsap.from(aboutArtifact, {
-    opacity: 0,
-    y: 50,
-    ease: "power1.out",
-    duration: 1,
-    scrollTrigger: {
-            trigger: aboutArtifact,
-            start: "top 80%"
-        }
-    });
+                            gsap.from(aboutArtifact, {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
+                                    trigger: aboutArtifact,
+                                    start: "top 80%"
+                                }
+                            });
 
-    const headers = document.querySelectorAll(".section-header");
+                            const headers = document.querySelectorAll(".section-header");
 
-    headers.forEach((header) => {
-    const lines = header.querySelectorAll(".line");
-    const title = header.querySelector("h2");
+                            headers.forEach((header) => {
+                                const lines = header.querySelectorAll(".line");
+                                const title = header.querySelector("h2");
 
-    const tl = gsap.timeline({
-        scrollTrigger: {
-        trigger: header,
-        start: "top 80%",
-        }
-    });
+                                const tl = gsap.timeline({
+                                    scrollTrigger: {
+                                        trigger: header,
+                                        start: "top 80%",
+                                    }
+                                });
 
-   tl.from(lines[0], {
-    scaleX: 0,
-    transformOrigin: "right",
-    duration: 0.8
-    }, 0)
+                                tl.from(lines[0], {
+                                    scaleX: 0,
+                                    transformOrigin: "right",
+                                    duration: 0.8
+                                }, 0)
 
-    .from(lines[1], {
-    scaleX: 0,
-    transformOrigin: "left",
-    duration: 0.8
-    }, 0)
+                                    .from(lines[1], {
+                                        scaleX: 0,
+                                        transformOrigin: "left",
+                                        duration: 0.8
+                                    }, 0)
 
-    .from(title, {
-    opacity: 0,
-    y: 50,
-    duration: 0.7
-    }, 0);
-});
+                                    .from(title, {
+                                        opacity: 0,
+                                        y: 50,
+                                        duration: 0.7
+                                    }, 0);
+                            });
 
-    const artifactImgGallary = document.querySelectorAll("#artifact-gallery .artifact-item");
+                            const artifactImgGallary = document.querySelectorAll("#artifact-gallery .artifact-item");
 
-    gsap.from(artifactImgGallary, {
-        opacity: 0,
-        y: 100,
-        duration: 0.6,
-        stagger: 0.3,
-        scrollTrigger: {
-            trigger: "#artifact-gallery",
-            start: "top 80%",
-            toggleActions: "play none none none"
-        }
-        });
+                            gsap.from(artifactImgGallary, {
+                                opacity: 0,
+                                y: 100,
+                                duration: 0.6,
+                                stagger: 0.3,
+                                scrollTrigger: {
+                                    trigger: "#artifact-gallery",
+                                    start: "top 80%",
+                                    toggleActions: "play none none none"
+                                }
+                            });
                         });
-                    });       
-                }
+                    });
             }
-        });
+        }
+    });
     app.mount("#artifact-detail-app");
 }
 
@@ -236,7 +238,7 @@ export function eventsBlogVueApp() {
         methods: {
             getEventsBlog() {
                 this.eventsBlogError = null;
-                fetch("http://127.0.0.1:8000/api/events-blogs")
+                fetch(`${baseURL}/events-blogs`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch the artifacts.");
@@ -272,7 +274,7 @@ export function eventsBlogVueApp() {
                     day: "numeric"
                 });
             }
-        
+
         }
     });
     app.mount("#events-blog-app");
@@ -285,12 +287,12 @@ export function eventsBlogVueDetailApp() {
                 selectedEventsBlog: null,
                 loadingEventsBlogDetails: true,
                 eventsBlogDetailsError: null,
-                relatedEventsBlog: [],  
+                relatedEventsBlog: [],
             };
         },
         created() {
             this.getEventsBlogById();
-            this.getRelatedEventsBlog(); 
+            this.getRelatedEventsBlog();
         },
         methods: {
             getEventsBlogById() {
@@ -304,7 +306,7 @@ export function eventsBlogVueDetailApp() {
                     return;
                 }
 
-                fetch(`http://127.0.0.1:8000/api/events-blogs/${id}`)
+                fetch(`${baseURL}/events-blogs/${id}`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch post details.");
@@ -343,11 +345,11 @@ export function eventsBlogVueDetailApp() {
             },
 
             // get other posts
-            getRelatedEventsBlog() {        
+            getRelatedEventsBlog() {
                 const params = new URLSearchParams(window.location.search);
                 const currentId = Number(params.get("id"));
 
-                fetch("http://127.0.0.1:8000/api/events-blogs")
+                fetch(`${baseURL}/events-blogs`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch post.");
@@ -364,7 +366,7 @@ export function eventsBlogVueDetailApp() {
                         this.$nextTick(() => {
                             const backToEventsBlog = document.querySelector("#back-to-events_blog");
 
-                            gsap.from(backToEventsBlog,  {
+                            gsap.from(backToEventsBlog, {
                                 opacity: 0,
                                 x: -30,
                                 ease: "power1.out",
@@ -374,7 +376,7 @@ export function eventsBlogVueDetailApp() {
 
                             const postTitle = document.querySelector("#post-title");
 
-                            gsap.from(postTitle,  {
+                            gsap.from(postTitle, {
                                 opacity: 0,
                                 y: 50,
                                 ease: "power1.out",
@@ -386,11 +388,11 @@ export function eventsBlogVueDetailApp() {
                             const postCategory = document.querySelector("#post-category");
 
                             gsap.from(postCategory, {
-                            opacity: 0,
-                            y: 50,
-                            ease: "power1.out",
-                            duration: 1,
-                            scrollTrigger: {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
                                     trigger: postCategory,
                                     start: "top 90%"
                                 }
@@ -409,16 +411,16 @@ export function eventsBlogVueDetailApp() {
                                     start: "top 80%",
                                     toggleActions: "play none none none"
                                 }
-                                });
+                            });
 
                             const eventImage = document.querySelector(".event-image");
 
                             gsap.from(eventImage, {
-                            opacity: 0,
-                            y: 50,
-                            ease: "power1.out",
-                            duration: 1,
-                            scrollTrigger: {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
                                     trigger: eventImage,
                                     start: "top 80%"
                                 }
@@ -435,7 +437,7 @@ export function eventsBlogVueDetailApp() {
                                     trigger: aboutPost,
                                     start: "top 80%",
                                 }
-                                });
+                            });
 
                             const contactCta = document.querySelector("#contact-cta");
 
@@ -448,17 +450,17 @@ export function eventsBlogVueDetailApp() {
                                     trigger: contactCta,
                                     start: "top 80%"
                                 }
-                                });
+                            });
 
-                        
+
                             const share = document.querySelector("#share");
 
                             gsap.from(share, {
-                            opacity: 0,
-                            y: 50,
-                            ease: "power1.out",
-                            duration: 1,
-                            scrollTrigger: {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
                                     trigger: share,
                                     start: "top 90%"
                                 }
@@ -482,7 +484,7 @@ export function eventsBlogVueDetailApp() {
                     });
             },
         }
-    });  
+    });
     app.mount("#post-detail-app");
 }
 
@@ -514,7 +516,7 @@ export function borVueApp() {
         methods: {
             getRemembrances() {
                 this.remembrancesError = null;
-                fetch("http://127.0.0.1:8000/api/remembrances")
+                fetch(`${baseURL}/remembrances`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch the pilots of remembrance.");
@@ -549,7 +551,7 @@ export function borVueApp() {
                 this.currentPage = 1;
                 this.isSearching = true;
                 this.loadingRemembrances = true;
-                fetch(`http://127.0.0.1:8000/api/remembrances/search?full_name=${encodeURIComponent(this.searchQuery)}`)
+                fetch(`${baseURL}/remembrances/search?full_name=${encodeURIComponent(this.searchQuery)}`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("No results found.");
@@ -592,7 +594,7 @@ export function remembrancesVueDetailApp() {
                 selectedRemembrances: null,
                 loadingRemembrancesDetails: true,
                 remembrancesDetailsError: null,
-                relatedRemembrances: [],  
+                relatedRemembrances: [],
             };
         },
         created() {
@@ -610,7 +612,7 @@ export function remembrancesVueDetailApp() {
                     return;
                 }
 
-                fetch(`http://127.0.0.1:8000/api/remembrances/${id}`)
+                fetch(`${baseURL}/remembrances/${id}`)
                     .then(res => {
                         if (!res.ok) {
                             throw new Error("Failed to fetch remembrances details.");
@@ -634,35 +636,35 @@ export function remembrancesVueDetailApp() {
                         this.loadingRemembrancesDetails = false;
 
                         this.$nextTick(() => {
-                              const backToRem = document.querySelector("#back-to-rem");
+                            const backToRem = document.querySelector("#back-to-rem");
 
-                                gsap.from(backToRem,  {
-                                    opacity: 0,
-                                    x: -30,
-                                    ease: "power1.out",
-                                    duration: 1,
-                                    stagger: 1
+                            gsap.from(backToRem, {
+                                opacity: 0,
+                                x: -30,
+                                ease: "power1.out",
+                                duration: 1,
+                                stagger: 1
                             })
 
                             const remPilotImage = document.querySelector(".rem-pilot-image");
 
-                                gsap.from(remPilotImage,  {
-                                    opacity: 0,
-                                    y: 50,
-                                    ease: "power1.out",
-                                    duration: 1,
-                                    stagger: 1
+                            gsap.from(remPilotImage, {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                stagger: 1
                             })
 
 
-                        const remPilotName = document.querySelector("#rem-pilot-name");
+                            const remPilotName = document.querySelector("#rem-pilot-name");
 
                             gsap.from(remPilotName, {
-                            opacity: 0,
-                            y: 50,
-                            ease: "power1.out",
-                            duration: 1,
-                            scrollTrigger: {
+                                opacity: 0,
+                                y: 50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
                                     trigger: remPilotName,
                                     start: "top 90%"
                                 }
@@ -671,11 +673,11 @@ export function remembrancesVueDetailApp() {
                             const pilotInfo = document.querySelector(".pilot-info");
 
                             gsap.from(pilotInfo, {
-                            opacity: 0,
-                            x: -50,
-                            ease: "power1.out",
-                            duration: 1,
-                            scrollTrigger: {
+                                opacity: 0,
+                                x: -50,
+                                ease: "power1.out",
+                                duration: 1,
+                                scrollTrigger: {
                                     trigger: pilotInfo,
                                     start: "top 80%"
                                 }
@@ -692,12 +694,12 @@ export function remembrancesVueDetailApp() {
                                     trigger: correctInfo,
                                     start: "top 80%",
                                 }
-                                });
+                            });
                         });
-                    });     
+                    });
             },
         }
-    });  
+    });
     app.mount("#bor-detail-app");
 }
 
@@ -740,11 +742,11 @@ export function postListVueApp() {
         methods: {
             getEventsBlog() {
                 this.eventsBlogError = null;
-                fetch("http://127.0.0.1:8000/api/events-blogs/admin", {
-                headers: {
-                    'Authorization': 'Bearer ' + getToken(),
-                    'Accept': 'application/json'
-                }
+                fetch(`${baseURL}/events-blogs/admin`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken(),
+                        'Accept': 'application/json'
+                    }
                 })
                     .then(res => {
                         if (!res.ok) {
@@ -772,14 +774,14 @@ export function postListVueApp() {
             },
             createPost() {
                 this.eventsBlogError = null;
-                fetch("http://127.0.0.1:8000/api/events-blogs", {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + getToken(),
-                    'Accept': 'application/json'
-                },
-                method: 'POST',
-                body: JSON.stringify(this.newPost)
+                fetch(`${baseURL}/events-blogs`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken(),
+                        'Accept': 'application/json'
+                    },
+                    method: 'POST',
+                    body: JSON.stringify(this.newPost)
                 })
                     .then(res => {
                         if (!res.ok) {
@@ -831,7 +833,7 @@ export function postListVueApp() {
             },
 
             updatePost() {
-                fetch(`http://127.0.0.1:8000/api/events-blogs/${this.editPost.id}`, {
+                fetch(`${baseURL}/events-blogs/${this.editPost.id}`, {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
@@ -847,76 +849,76 @@ export function postListVueApp() {
                         image_path: this.editPost.image_path
                     })
                 })
-                .then(res => {
-                    if (!res.ok) {
-                        return res.json().then(data => {
-                            throw data;
-                        });
-                    }
-                    return res.json();
-                })
-                .then(data => {
-                    this.showEditForm = false;
-                    this.editErrors = {};
-                    this.getEventsBlog();
-                })
-                .catch(err => {
-                    if (err.errors) {
+                    .then(res => {
+                        if (!res.ok) {
+                            return res.json().then(data => {
+                                throw data;
+                            });
+                        }
+                        return res.json();
+                    })
+                    .then(data => {
+                        this.showEditForm = false;
                         this.editErrors = {};
-                        if (err.errors.title) this.editErrors.title = err.errors.title[0];
-                        if (err.errors.post_type) this.editErrors.post_type = err.errors.post_type[0];
-                        if (err.errors.event_date) this.editErrors.event_date = err.errors.event_date[0];
-                        if (err.errors.description) this.editErrors.description = err.errors.description[0];
-                        if (err.errors.content) this.editErrors.content = err.errors.content[0];
-                        if (err.errors.image_path) this.editErrors.image_path = err.errors.image_path[0];
-                    } else {
-                        this.eventsBlogError = "Failed to update post. Please try again.";
-                    }
-                });
+                        this.getEventsBlog();
+                    })
+                    .catch(err => {
+                        if (err.errors) {
+                            this.editErrors = {};
+                            if (err.errors.title) this.editErrors.title = err.errors.title[0];
+                            if (err.errors.post_type) this.editErrors.post_type = err.errors.post_type[0];
+                            if (err.errors.event_date) this.editErrors.event_date = err.errors.event_date[0];
+                            if (err.errors.description) this.editErrors.description = err.errors.description[0];
+                            if (err.errors.content) this.editErrors.content = err.errors.content[0];
+                            if (err.errors.image_path) this.editErrors.image_path = err.errors.image_path[0];
+                        } else {
+                            this.eventsBlogError = "Failed to update post. Please try again.";
+                        }
+                    });
             },
-            
+
             confirmDelete(eventsBlog) {
                 this.deleteTarget = eventsBlog;
                 this.showDeleteConfirm = true;
             },
 
             deletePost() {
-                fetch(`http://127.0.0.1:8000/api/events-blogs/${this.deleteTarget.id}`, {
+                fetch(`${baseURL}/events-blogs/${this.deleteTarget.id}`, {
                     method: 'DELETE',
                     headers: {
                         'Authorization': 'Bearer ' + getToken(),
                         'Accept': 'application/json'
                     }
                 })
-                .then(res => {
-                    if (!res.ok) {
-                        throw new Error('Failed to delete post.');
-                    }
-                    this.showDeleteConfirm = false;
-                    this.deleteTarget = null;
-                    this.getEventsBlog();
-                })
-                .catch(err => {
-                    this.eventsBlogError = err.message;
-                });
+                    .then(res => {
+                        if (!res.ok) {
+                            throw new Error('Failed to delete post.');
+                        }
+                        this.showDeleteConfirm = false;
+                        this.deleteTarget = null;
+                        this.getEventsBlog();
+                    })
+                    .catch(err => {
+                        this.eventsBlogError = err.message;
+                    });
             },
             restorePost(eventsBlog) {
-                fetch(`http://127.0.0.1:8000/api/events-blogs/${eventsBlog.id}/restore`, {
+                fetch(`${baseURL}/events-blogs/${eventsBlog.id}/restore`, {
                     method: 'POST',
                     headers: {
                         'Authorization': 'Bearer ' + getToken(),
                         'Accept': 'application/json'
                     }
                 })
-                .then(res => {
-                    if (!res.ok) {
-                        throw new Error('Failed to restore post.');
-                    }
-                    this.getEventsBlog();
-                })
-                .catch(err => {
-                    this.eventsBlogError = err.message;
-                });
+                    .then(res => {
+                        if (!res.ok) {
+                            throw new Error('Failed to restore post.');
+                        }
+                        this.getEventsBlog();
+                    })
+                    .catch(err => {
+                        this.eventsBlogError = err.message;
+                    });
             },
         }
     });
@@ -963,7 +965,7 @@ export function artifactsPostListVueApp() {
         methods: {
             getArtifacts() {
                 this.artifactsError = null;
-                fetch("http://127.0.0.1:8000/api/artifacts/admin", {
+                fetch(`${baseURL}/artifacts/admin`, {
                     headers: {
                         'Authorization': 'Bearer ' + getToken(),
                         'Accept': 'application/json'
@@ -985,9 +987,9 @@ export function artifactsPostListVueApp() {
                         this.loadingArtifacts = false;
                     });
             },
-        createArtifact() {
+            createArtifact() {
                 this.artifactsError = null;
-                fetch("http://127.0.0.1:8000/api/artifacts", {
+                fetch(`${baseURL}/artifacts`, {
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': 'Bearer ' + getToken(),
@@ -1048,7 +1050,7 @@ export function artifactsPostListVueApp() {
                 this.showEditArtifactForm = true;
             },
             updateArtifact() {
-                fetch(`http://127.0.0.1:8000/api/artifacts/${this.editArtifact.id}`, {
+                fetch(`${baseURL}/artifacts/${this.editArtifact.id}`, {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1098,7 +1100,7 @@ export function artifactsPostListVueApp() {
                 this.showDeleteConfirm = true;
             },
             deleteArtifact() {
-                fetch(`http://127.0.0.1:8000/api/artifacts/${this.deleteTarget.id}`, {
+                fetch(`${baseURL}/artifacts/${this.deleteTarget.id}`, {
                     method: 'DELETE',
                     headers: {
                         'Authorization': 'Bearer ' + getToken(),
@@ -1117,8 +1119,8 @@ export function artifactsPostListVueApp() {
                         this.artifactsError = err.message;
                     });
             },
-                restoreArtifact(artifact) {
-                fetch(`http://127.0.0.1:8000/api/artifacts/${artifact.id}/restore`, {
+            restoreArtifact(artifact) {
+                fetch(`${baseURL}/artifacts/${artifact.id}/restore`, {
                     method: 'POST',
                     headers: {
                         'Authorization': 'Bearer ' + getToken(),
