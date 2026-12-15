@@ -1,4 +1,5 @@
 import { getToken } from "./auth.js";
+import { homePostAnimation } from "./gsap.js";
 import { postFilter } from "./events-blog.js";
 
 //const baseURL = "/lam/api/index.php/api";
@@ -224,7 +225,7 @@ export function artifactVueDetailApp() {
     app.mount("#artifact-detail-app");
 }
 
-export function eventsBlogVueApp() {
+export function eventsBlogVueApp({ home = false } = {}) {
     const app = Vue.createApp({
         data() {
             return {
@@ -242,12 +243,13 @@ export function eventsBlogVueApp() {
                 fetch(`${baseURL}/events-blogs`)
                     .then(res => {
                         if (!res.ok) {
-                            throw new Error("Failed to fetch the artifacts.");
+                            throw new Error("Unable to load events and blog posts.");
                         }
                         return res.json();
                     })
                     .then(eventsBlog => {
-                        this.eventsBlogData = eventsBlog;
+                        // Laravel returns posts in descending creation order.
+                        this.eventsBlogData = home ? eventsBlog.slice(0, 3) : eventsBlog;
                     })
                     .catch(err => {
                         this.eventsBlogError = err.message;
@@ -256,6 +258,11 @@ export function eventsBlogVueApp() {
                         this.loadingEventsBlog = false;
 
                         this.$nextTick(() => {
+                            if (home) {
+                                homePostAnimation();
+                                ScrollTrigger.refresh();
+                                return;
+                            }
                             gsap.from(".post-card", {
                                 opacity: 0,
                                 y: 24,
@@ -268,8 +275,10 @@ export function eventsBlogVueApp() {
                     });
             },
             formatDate(dateStr) {
+                if (!dateStr) return "";
                 const date = new Date(dateStr);
                 return date.toLocaleDateString("en-US", {
+                    timeZone: "UTC",
                     year: "numeric",
                     month: "long",
                     day: "numeric"
@@ -278,7 +287,7 @@ export function eventsBlogVueApp() {
 
         }
     });
-    app.mount("#events-blog-app");
+    app.mount(home ? "#home-posts" : "#events-blog-app");
 }
 
 export function eventsBlogVueDetailApp() {
