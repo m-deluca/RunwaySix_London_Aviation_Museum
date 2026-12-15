@@ -1,73 +1,90 @@
-export function form () {
-    const emptyForm = function() {
-        return {
-            name: '',
-            email: '',
-            subject: '',
-            message: '',
-            honeypot: ''
-        }
-    }
+const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+const endpoint = "http://127.0.0.1:8000/api/contact";
+const testSiteKey = "1x00000000000000000000AA";
 
-    const app = Vue.createApp({
+function emptyForm() {
+    return { name: "", email: "", subject: "", message: "", honeypot: "" };
+}
+
+export function form() {
+    Vue.createApp({
         data() {
             return {
                 formData: emptyForm(),
-                responseMessage: '',
+                responseMessage: "",
                 errors: {},
-                buttonText: "Submit",
+                token: "",
+                verificationError: "",
+                sending: false,
                 submitted: false
+            };
+        },
+        mounted() {
+            if (!local) {
+                this.verificationError = "The contact form is temporarily unavailable.";
+                return;
             }
+
+            const failed = () => {
+                this.token = "";
+                this.verificationError = "Verification unavailable. Please reload the page and try again.";
+            };
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.onerror = failed;
+            script.onload = () => {
+                this.widget = window.turnstile.render(this.$refs.verification, {
+                    sitekey: testSiteKey,
+                    action: "contact",
+                    size: "flexible",
+                    callback: token => {
+                        this.token = token;
+                        this.verificationError = "";
+                    },
+                    "expired-callback": () => { this.token = ""; },
+                    "error-callback": failed
+                });
+            };
+            document.head.appendChild(script);
         },
         methods: {
-            submitForm() {
-                if (this.formData.honeypot) {
-                    this.submitted = true;
-                    return;
-                }
-                fetch('http://127.0.0.1:8000/api/contact', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        name: this.formData.name,
-                        email: this.formData.email,
-                        subject: this.formData.subject,
-                        message: this.formData.message
-                    })
-                })
-                .then(res => {
-                    if (!res.ok) {
-                        return res.json().then(data => {
-                            throw data;
-                        });
+            async submitForm() {
+                if (!local || !this.token || this.sending) return;
+                this.sending = true;
+                this.submitted = false;
+                this.responseMessage = "";
+                this.errors = {};
+                const payload = { ...this.formData, turnstile: this.token };
+                try {
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Accept: "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.status === 429) {
+                        this.errors.general = "Too many attempts. Please wait before trying again.";
+                        return;
                     }
-                    return res.json();
-                })
-                .then(data => {
-                    this.errors = {};
-                    this.responseMessage = 'Message sent successfully!';
-                    this.formData = emptyForm();
-                    this.submitted = true;
-                })
-                .catch(data => {
-                    if (data.errors) {
-                        this.errors = {};
-                        if (data.errors.name) this.errors.fullName = data.errors.name[0];
-                        if (data.errors.email) this.errors.email = data.errors.email[0];
-                        if (data.errors.subject) this.errors.subject = data.errors.subject[0];
-                        if (data.errors.message) this.errors.message = data.errors.message[0];
+                    const result = await response.json();
+                    if (response.status === 422 && result.errors) {
+                        for (const [field, messages] of Object.entries(result.errors)) {
+                            this.errors[field] = messages[0];
+                        }
+                    } else if (response.ok && result.sent === true) {
+                        this.responseMessage = "Thank you. Your message was accepted for sending.";
+                        this.formData = emptyForm();
+                        this.submitted = true;
                     } else {
-                        this.errors = {
-                            general: "Something went wrong with sending your message. Please try again later."
-                        };
+                        this.errors.general = "We couldn't send your message. Please try again later.";
                     }
-                    this.responseMessage = '';
-                })
+                } catch {
+                    this.errors.general = "We couldn't confirm submission. Please try again later.";
+                } finally {
+                    this.sending = false;
+                    this.token = "";
+                    window.turnstile.reset(this.widget);
+                }
             }
         }
-    })
-    .mount("#contact-app")
+    }).mount("#contact-app");
 }

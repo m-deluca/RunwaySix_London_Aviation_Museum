@@ -149,43 +149,49 @@
                     <p class="col-span-full m-col-start-2 m-col-end-12">Every message carries a story. Whether you're curious about our exhibits, interested in aviation history, are a family member of a late pilot with information, or simply want to connect, send us a note and we'll help point you in the right direction. 
                     </p>
                 </div>
-            <form id="contactForm" @submit.prevent="submitForm" class="grid-con">
+            <form method="post" id="contactForm" @input="submitted = false; responseMessage = ''" @submit.prevent="submitForm" class="grid-con">
             <div class="input-flex col-span-full m-col-start-2 m-col-span-5">
-            <label>Your Full Name:</label>
-            <input type="text" id="name" v-model="formData.name" placeholder="Enter Full Name">
+            <label for="name">Your Full Name:</label>
+            <input type="text" id="name" v-model="formData.name" required :readonly="sending" minlength="2" maxlength="100" autocomplete="name" placeholder="Enter Full Name">
             <p class="field-error" v-if="errors.name"><span class="error-icon">!</span> {{errors.name}}</p>
             </div>
 
             <div class="input-flex col-span-full m-col-span-5">
             <label for="email">Email:</label>
-            <input type="email" id="email" v-model="formData.email" placeholder="Enter Email Address">
+            <input type="email" id="email" v-model="formData.email" required :readonly="sending" maxlength="254" autocomplete="email" placeholder="Enter Email Address">
             <p class="field-error" v-if="errors.email"><span class="error-icon">!</span> {{errors.email}}</p>
             </div>
 
             <label for="subject" class="col-span-full m-col-start-2 m-col-end-12">Subject:</label>
-            <input type="text" id="subject" v-model="formData.subject" class="col-span-full m-col-start-2 m-col-end-12" placeholder="Enter Subject">
+            <input type="text" id="subject" v-model="formData.subject" required :readonly="sending" minlength="5" maxlength="150" class="col-span-full m-col-start-2 m-col-end-12" placeholder="Enter Subject">
             <p class="field-error col-span-full m-col-start-2 m-col-end-6" v-if="errors.subject" ><span class="error-icon">!</span> {{errors.subject}}</p>
 
             <label for="message" class="col-span-full m-col-start-2 m-col-end-12">Message:</label>
-            <textarea id="message" v-model="formData.message" class="col-span-full m-col-start-2 m-col-end-12" placeholder="Write Your Message...."></textarea>
+            <textarea id="message" v-model="formData.message" required :readonly="sending" minlength="10" maxlength="5000" class="col-span-full m-col-start-2 m-col-end-12" placeholder="Write Your Message...."></textarea>
             <p class="field-error col-span-full m-col-start-2 m-col-end-6" v-if="errors.message"><span class="error-icon">!</span> {{errors.message}}</p>
 
-            <input type="text" id="honeypot" v-model="formData.honeypot" class="hidden">
+            <input type="text" id="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" v-model="formData.honeypot" class="hidden">
 
-            <p class="fail col-span-full m-col-start-2 m-col-end-12" v-if="errors.general"><span class="error-icon">!</span> {{errors.general}}</p>
-            <div v-if="responseMessage" class="fail col-span-full m-col-start-2 m-col-end-12">
+            <div class="col-span-full m-col-start-2 m-col-end-12">
+                <div ref="verification"></div>
+                <p v-if="verificationError" role="alert" class="field-error">{{verificationError}}</p>
+                <p v-if="errors.turnstile" role="alert" class="field-error">{{errors.turnstile}}</p>
+            </div>
+
+            <p role="alert" class="fail col-span-full m-col-start-2 m-col-end-12" v-if="errors.general"><span class="error-icon">!</span> {{errors.general}}</p>
+            <div role="status" v-if="responseMessage" class="fail col-span-full m-col-start-2 m-col-end-12">
             {{responseMessage}}
             </div>
 
             <div class="col-span-full m-col-start-2 m-col-end-12">
-               <button :class="{'buttonCircle': submitted, 'button': true}" type="submit">
+               <button :disabled="sending || !token" :class="{'buttonCircle': submitted, 'button': true}" type="submit">
                     <div class="container">
                         <span class="tick">
                         <svg v-if="submitted" width="58" height="45" viewBox="0 0 58 45" xmlns="http://www.w3.org/2000/svg">
                         <path fill="#fff" fill-rule="nonzero"
                         d="M19.11 44.64L.27 25.81l5.66-5.66 13.18 13.18L52.07.38l5.65 5.65" />
                         </svg>
-                        <span v-else>{{buttonText}}</span>
+                        <span v-else>{{sending ? 'Sending…' : 'Submit'}}</span>
                         </span>
                     </div>
         </button>
